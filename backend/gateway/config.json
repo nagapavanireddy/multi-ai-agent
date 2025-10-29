@@ -1,0 +1,5 @@
+{
+  "health": "http://localhost:5000/health",
+  "education": "http://localhost:5001/education",
+  "finance": "http://localhost:5002/finance"
+}

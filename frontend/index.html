@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Agent AI Platform</title>
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+
+<body>
+  <!-- 🔹 Header -->
+  <h1 class="title">🤖 Multi-Agent AI Platform</h1>
+
+  <!-- 🌙 Animated Colorful Toggle Switch -->
+  <div class="theme-switch-wrapper">
+    <input type="checkbox" id="theme-toggle" />
+    <label for="theme-toggle" class="theme-switch">
+      <span class="sun">☀️</span>
+      <span class="moon">🌙</span>
+    </label>
+  </div>
+
+  <!-- 🔹 Domains -->
+  <div id="domain-container" class="card-grid"></div>
+
+  <!-- 🔹 Agents -->
+  <div id="agent-container" class="card-grid hidden"></div>
+
+  <!-- 🔹 Chat -->
+  <div id="chat-container" class="hidden">
+    <button id="back-to-agents" class="back">← Back</button>
+    <h2 id="agent-title"></h2>
+    <p id="agent-desc"></p>
+    <div id="chat-box" class="chat-box"></div>
+
+    <div class="chat-input">
+      <input type="text" id="chat-input" placeholder="Type your message..." />
+      <button id="send-btn" class="send-btn">Send</button>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="./app/services/agentService.js"></script>
+  <script>
+    /* ===== MAIN CONTROLLER ===== */
+    const domainContainer = document.getElementById("domain-container");
+    const agentContainer = document.getElementById("agent-container");
+    const chatContainer = document.getElementById("chat-container");
+    const chatBox = document.getElementById("chat-box");
+    const chatInput = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("send-btn");
+    const backToAgents = document.getElementById("back-to-agents");
+    const agentTitle = document.getElementById("agent-title");
+    const agentDesc = document.getElementById("agent-desc");
+
+    const domains = AgentService.getDomains();
+
+    domains.forEach(domain => {
+      const div = document.createElement("div");
+      div.className = "card domain-card";
+      div.innerHTML = `<img src="${domain.icon}" alt="${domain.name}"><h3>${domain.name}</h3>`;
+      div.addEventListener("click", () => showAgents(domain.name));
+      domainContainer.appendChild(div);
+    });
+
+    function showAgents(domainName) {
+      const agents = AgentService.getAgents(domainName);
+      domainContainer.classList.add("hidden");
+      agentContainer.classList.remove("hidden");
+      agentContainer.innerHTML = "";
+      agents.forEach(agent => {
+        const div = document.createElement("div");
+        div.className = "card agent-card";
+        div.innerHTML = `<h3>${agent.name}</h3><p>${agent.desc}</p>`;
+        div.addEventListener("click", () => openChat(agent));
+        agentContainer.appendChild(div);
+      });
+    }
+
+    function openChat(agent) {
+      agentContainer.classList.add("hidden");
+      chatContainer.classList.remove("hidden");
+      chatBox.innerHTML = `<div class="msg agent">👋 Hello! I’m ${agent.name}. ${agent.desc}</div>`;
+      agentTitle.textContent = agent.name;
+      agentDesc.textContent = agent.desc;
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    chatInput.addEventListener("keypress", e => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      const userMsg = document.createElement("div");
+      userMsg.className = "msg user";
+      userMsg.textContent = text;
+      chatBox.appendChild(userMsg);
+      chatInput.value = "";
+
+      setTimeout(() => {
+        const reply = document.createElement("div");
+        reply.className = "msg agent";
+        reply.textContent = `Processing "${text}" ... ✅`;
+        chatBox.appendChild(reply);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }, 600);
+    }
+
+    backToAgents.addEventListener("click", () => {
+      chatContainer.classList.add("hidden");
+      agentContainer.classList.remove("hidden");
+    });
+
+    /* ===== DARK MODE TOGGLE ===== */
+    const toggleSwitch = document.getElementById("theme-toggle");
+
+    function setTheme(darkMode) {
+      document.body.classList.toggle("dark-mode", darkMode);
+      toggleSwitch.checked = darkMode;
+      localStorage.setItem("theme", darkMode ? "dark" : "light");
+    }
+
+    toggleSwitch.addEventListener("change", () => setTheme(toggleSwitch.checked));
+    const savedTheme = localStorage.getItem("theme");
+    setTheme(savedTheme === "dark");
+  </script>
+</body>
+</html>
